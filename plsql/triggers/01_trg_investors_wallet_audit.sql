@@ -1,3 +1,4 @@
+﻿-- Student: Sifa Sonia Chanisse | ID: 20251SEN191 | Group: Group D | Project: GRP_20251SEN191_SIFA_MKT_DB | File: plsql\triggers\01_trg_investors_wallet_audit.sql
 CREATE OR REPLACE TRIGGER trg_investors_wallet_audit
 BEFORE UPDATE OF wallet_balance ON investors
 FOR EACH ROW
@@ -25,3 +26,4 @@ BEGIN
 END trg_investors_wallet_audit;
 /
 SHOW ERRORS TRIGGER trg_investors_wallet_audit;
+

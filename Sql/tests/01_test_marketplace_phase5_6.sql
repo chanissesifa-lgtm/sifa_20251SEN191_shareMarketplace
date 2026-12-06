@@ -1,3 +1,4 @@
+﻿-- Student: Sifa Sonia Chanisse | ID: 20251SEN191 | Group: Group D | Project: GRP_20251SEN191_SIFA_MKT_DB | File: Sql\tests\01_test_marketplace_phase5_6.sql
 SET SERVEROUTPUT ON SIZE UNLIMITED
 
 PROMPT === 1. Check All SIFA_ADMIN Objects ===
@@ -81,3 +82,4 @@ SELECT audit_id, investor_id, table_name, action_type, record_key, action_detail
   FROM audit_log
  ORDER BY audit_id DESC
  FETCH FIRST 10 ROWS ONLY;
+

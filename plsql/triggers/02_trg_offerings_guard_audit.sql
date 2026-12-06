@@ -1,3 +1,4 @@
+﻿-- Student: Sifa Sonia Chanisse | ID: 20251SEN191 | Group: Group D | Project: GRP_20251SEN191_SIFA_MKT_DB | File: plsql\triggers\02_trg_offerings_guard_audit.sql
 CREATE OR REPLACE TRIGGER trg_offerings_guard_audit
 BEFORE INSERT OR UPDATE ON share_offerings
 FOR EACH ROW
@@ -29,3 +30,4 @@ BEGIN
 END trg_offerings_guard_audit;
 /
 SHOW ERRORS TRIGGER trg_offerings_guard_audit;
+

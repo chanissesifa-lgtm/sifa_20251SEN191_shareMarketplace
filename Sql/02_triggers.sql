@@ -1,3 +1,4 @@
+﻿-- Student: Sifa Sonia Chanisse | ID: 20251SEN191 | Group: Group D | Project: GRP_20251SEN191_SIFA_MKT_DB | File: Sql\02_triggers.sql
 
 CREATE OR REPLACE TRIGGER trg_validate_share_purchase
 BEFORE INSERT ON transactions

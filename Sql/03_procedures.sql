@@ -1,3 +1,4 @@
+﻿-- Student: Sifa Sonia Chanisse | ID: 20251SEN191 | Group: Group D | Project: GRP_20251SEN191_SIFA_MKT_DB | File: Sql\03_procedures.sql
 -- 03_procedures.sql
 -- execute_share_purchase is the ONLY supported way to buy shares: it validates (via the
 -- trigger), updates shares and wallet together, logs the result, and re-raises on failure.
@@ -56,3 +57,4 @@ EXCEPTION
         RAISE;   -- the caller (app, dashboard, test) must know the purchase failed
 END execute_share_purchase;
 /
+

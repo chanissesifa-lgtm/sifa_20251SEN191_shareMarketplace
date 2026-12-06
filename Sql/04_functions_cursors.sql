@@ -1,3 +1,4 @@
+﻿-- Student: Sifa Sonia Chanisse | ID: 20251SEN191 | Group: Group D | Project: GRP_20251SEN191_SIFA_MKT_DB | File: Sql\04_functions_cursors.sql
 
 -- 1. FUNCTION: Calculate total portfolio value for a specific investor
 CREATE OR REPLACE FUNCTION calculate_portfolio_value (
