@@ -1,53 +1,133 @@
-﻿# Local Company Share Marketplace (`GRP_20251SEN191_SIFA_MKT_DB`)
 
-## 1. Identity
-* **Project Title:** Local Company Share Marketplace Database System
-* **Student Name:** Sifa Sonia Chanisse
-* **Student ID:** `20251SEN191`
-* **Group / Course:** Group D — `INSY 8311` Database Development with PL/SQL (Instructor: Eric Maniraguha)
-* **PDB Name:** `GRP_20251SEN191_SIFA_MKT_DB` (Schema: `SIFA_ADMIN`)
+# Local Company Share Marketplace (`GRP_20251SEN191_SIFA_MKT_DB`)
 
-## 2. Problem and Objectives
-* **Problem Statement:** Investors and local companies need a reliable, auditable database system to manage share offerings, investor wallets, trade execution, and business rules without overselling shares, overdrafting accounts, or losing audit traceability.
-* **Main Objective:** Design, implement, secure, and verify a normalized Oracle Database 21c relational and PL/SQL system for share trading, analytics, and auditing.
-* **Specific Objectives:**
-  1. Model business processes and normalize financial/market data from raw inputs to 3NF.
-  2. Provision a dedicated PDB (`GRP_20251SEN191_SIFA_MKT_DB`), tablespaces, and `SIFA_ADMIN` schema.
-  3. Implement PL/SQL functions, procedures, packages, cursors, triggers, and analytical queries.
-  4. Enforce security controls, bind variables, and complete audit logging, then demonstrate a live interactive tool connected to the PDB.
+**Course:** INSY 8311 — Database Development with PL/SQL  
+**Database & Schema:** Oracle Database 21c Pluggable Database `GRP_20251SEN191_SIFA_MKT_DB` (`SIFA_ADMIN`)  
+**Application Layer:** Python / Flask Web Application (`innovation/app.py`)  
+**Repository:** `sifa_20251SEN191_shareMarketplace`
 
-## 3. Data Source
-* **Raw Dataset:** `data/raw/fundamentals.csv` (see [Dataset Card](data/dataset_card.md) and [Data Dictionary](Docs/Design/data_dictionary.md)).
-* **Source Link:** https://www.kaggle.com/datasets/dgawlik/nyse (NYSE fundamentals dataset)
-* **License:** CC0: Public Domain (Open Data via Kaggle / SEC EDGAR 10-K filings)
-* **Size:** `1.41 MB` (`1,414,934` bytes), `1,781` rows across `79` columns (collected `2026-11-23`; `1,508` null cells across 6 columns, `0` exact duplicate rows, fiscal year typo `1215.0`, and valid negative net income/EPS entries preserved).
+---
 
-## 4. Business Process
-* **Modeling & Documentation:** Governed by the **Verified Share Purchase & Investor Allocation** workflow across Company Administrator, Retail Investor, and Oracle PL/SQL Marketplace Engine actors, documented in [Business Process Explanation](Docs/business_process/business_process_explanation.md) and [Proposal](Docs/Proposal/Local%20Company%20Share%20Marketplace%20Proposal%20.pdf).
+## Table of Contents
+1. [Project Overview](#project-overview)
+2. [Problem Statement & Phase I Scope](#problem-statement--phase-i-scope)
+3. [System Architecture & Technology Stack](#system-architecture--technology-stack)
+4. [Phase II — Logical & Relational Database Design](#phase-ii--logical--relational-database-design)
+5. [PL/SQL Logic, Data Integrity & Auditability](#plsql-logic-data-integrity--auditability)
+6. [Core Workflows & Wallet Top-Up Sequence](#core-workflows--wallet-top-up-sequence)
+7. [Visual Diagrams](#visual-diagrams)
+8. [Repository Structure](#repository-structure)
+9. [Setup, Execution & Live Demo Guide](#setup-execution--live-demo-guide)
+10. [Testing, Limitations & Future Improvements](#testing-limitations--future-improvements)
 
-## 5. Database Design
-* **Normalization & Schema:** Normalized to 3NF across core entities (`COMPANIES`, `COMPANY_PERFORMANCE`, `INVESTORS`, `SHARE_OFFERINGS`, `TRANSACTIONS`, `AUDIT_LOG`). See [Normalization Notes](Docs/Design/normalization.md) and [Data Dictionary](Docs/Design/data_dictionary.md).
-* **ERD:** Add `Docs/Design/erd.png` and reference it here once exported from your design tool.
+---
 
-## 6. How to Run (Execution Order)
-Connect as `SYSDBA` in SQL*Plus, switch to `GRP_20251SEN191_SIFA_MKT_DB`, set `CURRENT_SCHEMA = SIFA_ADMIN`, and run scripts in order:
-1. Setup & PDB/Tablespaces: `Database/Setup/01_create_pdb.sql` -> `02_create_user.sql` -> `03_tablespaces.sql` -> `04_archive_log.sql` -> `05_verify.sql`
-2. DDL & Data Load: `Database/ddl/01_create_tables.sql` -> `02_constraints.sql` -> `03_indexes.sql` -> `04_views.sql` and `Database/dml/05_staging_load.sql` -> `06_clean.sql` -> `07_load_tables.sql`
-3. PL/SQL Objects & Triggers: `plsql/functions/*.sql`, `plsql/procedures/*.sql`, `plsql/packages/*.sql`, `plsql/triggers/*.sql`, and `plsql/analytics/*.sql`
-4. Tests & Verification: `tests/01_test_phase5_plsql.sql`, `Sql/tests/01_test_marketplace_phase5_6.sql`, and `queries/01_audit_log_queries.sql` / `queries/02_trace_and_security_tests.sql`
+## Project Overview
+The **Local Company Share Marketplace** is a full-stack database and web application designed to support local share discovery, investor wallet management, share order/trade tracking, and auditable database operations. Rather than placing critical financial and balance rules solely inside front-end or application code, the system anchors core state transitions, validation, and audit logging inside **Oracle Database 21c** under the `SIFA_ADMIN` schema within the pluggable database `GRP_20251SEN191_SIFA_MKT_DB`, paired with a **Flask** web interface (`innovation/app.py`).
 
-## 7. PL/SQL, Triggers and Security
-* **Core Objects:** Includes `FNC_IS_INVESTOR_ELIGIBLE`, `FNC_GET_INVESTOR_PORTFOLIO_VALUE`, `FNC_GET_LATEST_EPS`, `FNC_CALC_TRADE_FEE`, `PKG_MARKETPLACE_CORE`, trade/offering/wallet/repricing procedures, analytical queries, and triggers (`TRG_INVESTORS_WALLET_AUDIT`, `TRG_OFFERINGS_GUARD_AUDIT`, `TRG_TRANSACTIONS_AFTER_INSERT`).
-* **Security & Auditing:** Enforces business/schedule guards, logs allowed and denied actions into `AUDIT_LOG`, restricts privileges to authorized accounts, and uses bind variables / parameterized calls to prevent SQL injection.
+---
 
-## 8. Innovation
-* **Interactive Web Console:** Built with Python (`Flask` and `oracledb`) connected to `GRP_20251SEN191_SIFA_MKT_DB` to view share offerings and `AUDIT_LOG` records and invoke `PRC_TOP_UP_INVESTOR_WALLET` while respecting database triggers. See [Innovation README](innovation/README.md).
+## Problem Statement & Phase I Scope
+Local investors and growing companies often lack a transparent, structured, and verifiable way to track share availability, wallet balances, order/trade records, and system actions in one place.
 
-## 9. Data Pipeline, Challenges and Future Work
-* **Pipeline Diagram:** See [Data Pipeline Diagram](Docs/pipeline/data_pipeline.png) covering all 8 stages from raw data ingestion to final results and presentation.
-* **Challenges & Solutions:** Handled `1,508` missing values, scientific-notation numbers, and the `1215.0` year anomaly during ETL cleaning; resolved container context (`CDB$ROOT` vs. `GRP_20251SEN191_SIFA_MKT_DB`) checks; and fixed `ORA-02290` check constraint violations in `TRG_TRANSACTIONS_AFTER_INSERT` by recording `'INSERT'` in `ACTION_TYPE` while capturing `'BUY'`/`'SELL'` details in `ACTION_DETAILS`.
-* **Future Work:** Add role-based application users, automated scheduled jobs (`DBMS_SCHEDULER`), and richer portfolio/market charts in the web console.
+### Stakeholders
+* **Investors:** Browse listed companies and share prices, manage wallet balances (top-ups, balance checks, transaction history), and place buy/sell orders or track holdings.
+* **Listed Companies:** Provide company information and offer shares on the marketplace.
+* **Market Admin / Auditor:** Oversee platform activity and inspect restricted audit/reporting views.
 
-## 10. References (APA Format)
-* Gawlik, D. (2017). *New York Stock Exchange (NYSE) fundamentals dataset* [Data set]. Kaggle. https://www.kaggle.com/datasets/dgawlik/nyse
-* Oracle Corporation. (2021). *Oracle Database SQL Language Reference, 21c* and *PL/SQL Language Reference, 21c*. https://docs.oracle.com/en/database/oracle/oracle-database/21/
+### Core Phase I Functional Scope
+* **Market Discovery:** View listed companies, ticker symbols, sectors, share counts/prices, and market overview data.
+* **Investor Wallet:** Top up wallet funds, check current balances, and review wallet transaction records.
+* **Share Trading:** Place buy/sell orders, settle trades, and monitor investor share holdings.
+* **Governance & Audit:** Record key actions in audit logs and enforce restricted administrative/audit oversight.
+
+### Expected Outcomes
+* **Transparent Local Share Access:** Clear visibility into listed companies and share activity.
+* **Reliable Wallet & Trade Records:** Consistent balances, order/transaction history, and share holdings.
+* **Accountability & Auditability:** Traceable activity records and controlled access to sensitive/audit views.
+
+---
+
+## System Architecture & Technology Stack
+* **Database Engine:** Oracle Database 21c (Pluggable Database: `GRP_20251SEN191_SIFA_MKT_DB`, Schema: `SIFA_ADMIN`)
+* **Database & Admin Tooling:** Oracle SQL Developer, SQL*Plus, Oracle Enterprise Manager Express, PL/SQL (procedures, functions, cursors, triggers, views)
+* **Backend & Web Framework:** Python + Flask (`innovation/app.py`)
+* **Remote Preview / Tunneling (Optional Demo):** `ngrok` for temporary HTTPS access to local `localhost:5000` during live demos
+* **Diagramming & Documentation:** `draw.io` (`.drawio` source files and `.png` exports), Markdown
+
+---
+
+## Phase II — Logical & Relational Database Design
+The relational schema under `SIFA_ADMIN` models users, wallets, wallet ledger entries, listed companies, share holdings, orders, executed trades, and audit trails:
+
+| Entity / Table | Purpose | Key Columns & Keys |
+| :--- | :--- | :--- |
+| `INVESTORS` | Stores investor profiles and KYC status | `investor_id` (PK), `full_name`, `email` (UK), `phone_number`, `kyc_status`, `created_at` |
+| `WALLETS` | Stores each investor's wallet balance and currency | `wallet_id` (PK), `investor_id` (FK), `balance`, `currency`, `updated_at` |
+| `WALLET_TRANSACTIONS` | Records wallet top-ups and balance movements | `wallet_tx_id` (PK), `wallet_id` (FK), `tx_type`, `amount`, `status`, `created_at` |
+| `COMPANIES` | Stores listed local companies and share metadata | `company_id` (PK), `ticker_symbol` (UK), `company_name`, `sector`, `total_shares`, `share_price`, `listed_at` |
+| `SHARE_HOLDINGS` | Tracks investor share positions per company | `holding_id` (PK), `investor_id` (FK), `company_id` (FK), `quantity`, `avg_buy_price`, `updated_at` |
+| `ORDERS` | Captures buy/sell orders placed by investors | `order_id` (PK), `investor_id` (FK), `company_id` (FK), `order_type`, `quantity`, `unit_price`, `status`, `created_at` |
+| `TRANSACTIONS` | Records executed/settled share trades | `trade_id` (PK), `order_id` (FK), `executed_quantity`, `executed_price`, `total_amount`, `executed_at` |
+| `AUDIT_LOGS` | Captures auditable actions and event metadata | `audit_id` (PK), `investor_id` (FK), `action_name`, `target_object`, `details`, `logged_at` |
+
+### Key Relationships
+* `INVESTORS` **owns** `WALLETS` (one-to-one) and **records** wallet activity through `WALLETS` → `WALLET_TRANSACTIONS` (one-to-many).
+* `INVESTORS` **holds** `SHARE_HOLDINGS` (one-to-many) and `COMPANIES` **issues** `SHARE_HOLDINGS` (one-to-many).
+* `INVESTORS` **places** `ORDERS` (one-to-many) and `COMPANIES` has shares **traded_in** `ORDERS` (one-to-many).
+* `ORDERS` **settles** into `TRANSACTIONS` (one-to-many).
+* `INVESTORS` **triggers** `AUDIT_LOGS` entries (one-to-many) for traceability.
+
+---
+
+## PL/SQL Logic, Data Integrity & Auditability
+* **Stored Procedures & Functions:** Encapsulate business operations (such as wallet top-ups via `PRC_TOP_UP_INVESTOR_WALLET`, order placement/execution, and balance/position calculations) with validation and exception handling.
+* **Cursors & Aggregations:** Support multi-row processing and reporting/summary queries across portfolios, orders, and transactions.
+* **Triggers & Audit Trail:** Automatically enforce rules or record key state changes in `AUDIT_LOGS`.
+* **Restricted Views & Access Control:** Separate standard user/application operations from administrative or audit reporting views so sensitive oversight data is restricted.
+
+---
+
+## Core Workflows & Wallet Top-Up Sequence
+A typical **Wallet Top-Up** executes across the client, web application, and Oracle PL/SQL layer:
+1. The **Investor** submits a wallet top-up request from the browser.
+2. **Flask (`innovation/app.py`)** receives the request and invokes `PRC_TOP_UP_INVESTOR_WALLET` in `SIFA_ADMIN`.
+3. **PL/SQL** validates the request and updates the investor's balance in `WALLETS`.
+4. **PL/SQL** inserts a ledger entry into `WALLET_TRANSACTIONS`.
+5. **PL/SQL** writes an entry to `AUDIT_LOGS`.
+6. The database commits the changes and returns status information to PL/SQL, which returns confirmation to Flask, updating the investor's displayed balance.
+
+---
+
+## Visual Diagrams
+All source diagrams (`.drawio`) and exported images (`.png`) are stored in `Docs/diagrams/`:
+
+* **Phase I — Requirements & Scope:**  
+  ![Phase I Requirements & Scope](Docs/diagrams/phase1_requirements_scope.png)
+
+* **Phase II — Logical Entity-Relationship Diagram (ERD):**  
+  ![Phase II ERD Schema](Docs/diagrams/phase2_erd_schema.png)
+
+* **Wallet Top-Up Sequence Diagram:**  
+  ![Wallet Top-Up Sequence](Docs/diagrams/wallet_topup_sequence.png)
+
+---
+
+## Repository Structure
+```text
+sifa_20251SEN191_shareMarketplace/
+├── README.md
+├── innovation/
+│   └── app.py                        # Flask web application
+├── Docs/
+│   ├── phase1_requirements_scope.md
+│   ├── phase2_database_design.md
+│   ├── phase3_plsql_and_app_workflow.md
+│   └── diagrams/
+│       ├── phase1_requirements_scope.drawio
+│       ├── phase1_requirements_scope.png
+│       ├── phase2_erd_schema.drawio
+│       ├── phase2_erd_schema.png
+│       ├── wallet_topup_sequence.drawio
+│       └── wallet_topup_sequence.png
+└── [SQL / PL/SQL scripts & templates/static assets]
