@@ -1,0 +1,3 @@
+﻿TKPROF output placeholder for Transaction 1 (tx1).
+Generate a fresh report after running SQL trace on your PDB (GRP_20251SEN191_SIFA_MKT_DB) with:
+  tkprof <trace_file.trc> trace\tx1_tkprof.txt sys=no sort=prsela,exeela,fchela
